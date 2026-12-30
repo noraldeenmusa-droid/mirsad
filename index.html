@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِرصاد | MIRSAD</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .box { max-width: 640px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; }
+    input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: none; box-sizing: border-box; }
+    button { background: #10b981; color: #06281e; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error { color: #fca5a5; font-size: 13px; min-height: 18px; }
+    .offer { background: #0b1120; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>مِرصاد | MIRSAD</h2>
+    <p>منصة الموردين والشركات بسعر الجملة</p>
+
+    <form id="loginBox">
+      <input id="email" type="email" placeholder="البريد الإلكتروني" required />
+      <input id="password" type="password" placeholder="كلمة المرور" required />
+      <button id="loginBtn" type="submit">تسجيل الدخول</button>
+      <p id="loginError" class="error"></p>
+    </form>
+
+    <div id="appBox" style="display:none;">
+      <p id="userInfo"></p>
+      <button id="logoutBtn" type="button">تسجيل الخروج</button>
+      <h3>العروض المباشرة</h3>
+      <div id="offersOut">جاري التحميل...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, query, orderBy, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBR0xtYQOSKW0x40IupogdhSABo-k2M0uA",
+      authDomain: "mirsad-5f40f.firebaseapp.com",
+      projectId: "mirsad-5f40f",
+      storageBucket: "mirsad-5f40f.firebasestorage.app",
+      messagingSenderId: "695305087044",
+      appId: "1:695305087044:web:5022d91208bbfca3fc7411",
+      measurementId: "G-2SK4RN4T0Z"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("loginBox");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginError = document.getElementById("loginError");
+    const appBox = document.getElementById("appBox");
+    const userInfo = document.getElementById("userInfo");
+    const offersOut = document.getElementById("offersOut");
+
+    let stopOffersListener = null;
+
+    const clearOffersListener = () => {
+      if (stopOffersListener) {
+        stopOffersListener();
+        stopOffersListener = null;
+      }
+    };
+
+    loginBox.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      loginBtn.disabled = true;
+      try {
+        const email = document.getElementById("email").value.trim();
+        const pass = document.getElementById("password").value;
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        loginError.textContent = `تعذر تسجيل الدخول: ${err.code || err.message}`;
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      clearOffersListener();
+      if (!user) {
+        loginBox.style.display = "block";
+        appBox.style.display = "none";
+        offersOut.textContent = "";
+        return;
+      }
+
+      loginBox.style.display = "none";
+      appBox.style.display = "block";
+      offersOut.textContent = "جاري التحميل...";
+
+      let role = "بدون صلاحية";
+      try {
+        const snap = await getDoc(doc(db, "Profiles", user.uid));
+        if (snap.exists() && snap.data().role) {
+          role = snap.data().role;
+        }
+      } catch (err) {
+        role = `تعذر قراءة الدور (${err.code || err.message})`;
+      }
+      userInfo.textContent = `الحساب: ${user.email} | الدور: ${role}`;
+
+      const q = query(collection(db, "offers"), orderBy("createdAt", "desc"));
+      stopOffersListener = onSnapshot(
+        q,
+        (s) => {
+          offersOut.textContent = "";
+          if (s.empty) {
+            offersOut.textContent = "لا توجد عروض حالياً.";
+            return;
+          }
+          for (const d of s.docs) {
+            const card = document.createElement("div");
+            card.className = "offer";
+            card.textContent = JSON.stringify({ id: d.id, ...d.data() }, null, 2);
+            offersOut.appendChild(card);
+          }
+        },
+        (err) => {
+          offersOut.textContent = `تعذر تحميل العروض: ${err.message}`;
+        }
+      );
+    });
+  </script>
+</body>
+</html>
