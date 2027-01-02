@@ -5,31 +5,135 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مِرصاد | MIRSAD</title>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
-    .box { max-width: 640px; margin: auto; background: #1e293b; padding: 20px; border-radius: 12px; }
-    input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: none; box-sizing: border-box; }
-    button { background: #10b981; color: #06281e; font-weight: bold; cursor: pointer; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --offer-bg: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #fca5a5;
+      --ok: #6ee7b7;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .box {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    h2, h3 { margin: 0; }
+    .subtitle { color: var(--muted); margin: 4px 0 16px; font-size: 14px; }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 7px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input, textarea {
+      background: var(--offer-bg);
+      color: var(--text);
+    }
+    button {
+      background: var(--accent);
+      color: #06281e;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .error { color: #fca5a5; font-size: 13px; min-height: 18px; }
-    .offer { background: #0b1120; padding: 12px; border-radius: 8px; margin: 10px 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .btn-small {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      margin: 0;
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-link {
+      background: transparent;
+      color: #93c5fd;
+      font-weight: normal;
+      padding: 6px 4px;
+      margin-top: 2px;
+    }
+    .msg { min-height: 20px; font-size: 13px; margin-top: 6px; }
+    .err { color: var(--danger); }
+    .ok { color: var(--ok); }
+    .offer {
+      background: var(--offer-bg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    .offer-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+    .offer-meta { color: var(--muted); font-size: 13px; }
+    .admin-box {
+      margin: 16px 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #172033;
+      border: 1px dashed #475569;
+    }
+    .row-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row-actions button:last-child { width: auto; padding: 8px 16px; }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>مِرصاد | MIRSAD</h2>
-    <p>منصة الموردين والشركات بسعر الجملة</p>
+    <div class="top-bar">
+      <h2 id="titleTxt">مِرصاد | MIRSAD</h2>
+      <button id="langBtn" type="button" class="btn-small">English</button>
+    </div>
+    <p id="subtitleTxt" class="subtitle">منصة الموردين والشركات بسعر الجملة</p>
 
     <form id="loginBox">
-      <input id="email" type="email" placeholder="البريد الإلكتروني" required />
-      <input id="password" type="password" placeholder="كلمة المرور" required />
+      <input id="email" type="email" autocomplete="email" placeholder="البريد الإلكتروني" required />
+      <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required />
       <button id="loginBtn" type="submit">تسجيل الدخول</button>
-      <p id="loginError" class="error"></p>
+      <button id="forgotBtn" type="button" class="btn-link">نسيت كلمة المرور؟</button>
+      <p id="loginMsg" class="msg"></p>
     </form>
 
     <div id="appBox" style="display:none;">
-      <p id="userInfo"></p>
-      <button id="logoutBtn" type="button">تسجيل الخروج</button>
-      <h3>العروض المباشرة</h3>
+      <div class="row-actions">
+        <p id="userInfo" style="margin:0; flex:1; font-size:14px;"></p>
+        <button id="logoutBtn" type="button">تسجيل الخروج</button>
+      </div>
+
+      <div id="adminOfferBox" class="admin-box" style="display:none;">
+        <h3 id="addOfferTitle" style="margin-bottom:8px;">إضافة عرض جديد</h3>
+        <input id="offerTitle" type="text" maxlength="120" placeholder="عنوان العرض (مثال: سكر جملة)" />
+        <input id="offerPrice" type="number" step="0.01" min="0" placeholder="السعر" />
+        <textarea id="offerNotes" rows="2" maxlength="500" placeholder="ملاحظات مختصرة"></textarea>
+        <button id="addOfferBtn" type="button">نشر العرض</button>
+        <p id="offerMsg" class="msg"></p>
+      </div>
+
+      <h3 id="offersHeading" style="margin-top:18px;">العروض المباشرة</h3>
       <div id="offersOut">جاري التحميل...</div>
     </div>
   </div>
@@ -37,14 +141,26 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, query, orderBy, onSnapshot
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      addDoc,
+      serverTimestamp,
+      query,
+      orderBy,
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBR0xtYQOSKW0x40IupogdhSABo-k2M0uA",
+      apiKey: "AIzaSyBROxTYQOSKW0x4OIpogdhSABo-k2MoUA",
       authDomain: "mirsad-5f40f.firebaseapp.com",
       projectId: "mirsad-5f40f",
       storageBucket: "mirsad-5f40f.firebasestorage.app",
@@ -57,84 +173,244 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const loginBox = document.getElementById("loginBox");
-    const loginBtn = document.getElementById("loginBtn");
-    const loginError = document.getElementById("loginError");
-    const appBox = document.getElementById("appBox");
-    const userInfo = document.getElementById("userInfo");
-    const offersOut = document.getElementById("offersOut");
-
-    let stopOffersListener = null;
-
-    const clearOffersListener = () => {
-      if (stopOffersListener) {
-        stopOffersListener();
-        stopOffersListener = null;
+    const i18n = {
+      ar: {
+        dir: "rtl",
+        langBtn: "English",
+        title: "مِرصاد | MIRSAD",
+        subtitle: "منصة الموردين والشركات بسعر الجملة",
+        emailPh: "البريد الإلكتروني",
+        passPh: "كلمة المرور",
+        loginBtn: "تسجيل الدخول",
+        forgotBtn: "نسيت كلمة المرور؟",
+        logoutBtn: "تسجيل الخروج",
+        offersHeading: "العروض المباشرة",
+        loading: "جاري التحميل...",
+        emptyOffers: "لا توجد عروض حالياً.",
+        loadOffersErr: "تعذر تحميل العروض: ",
+        noRole: "بدون صلاحية",
+        roleErrPrefix: "تعذر قراءة الدور",
+        accountLabel: "الحساب",
+        roleLabel: "الدور",
+        needEmail: "اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.",
+        resetSent: "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
+        addOfferTitle: "إضافة عرض جديد",
+        offerTitlePh: "عنوان العرض (مثال: سكر جملة)",
+        offerPricePh: "السعر",
+        offerNotesPh: "ملاحظات مختصرة",
+        addOfferBtn: "نشر العرض",
+        offerRequired: "أدخل عنوان العرض وسعراً صحيحاً.",
+        offerSaved: "تم نشر العرض بنجاح."
+      },
+      en: {
+        dir: "ltr",
+        langBtn: "العربية",
+        title: "MIRSAD | مِرصاد",
+        subtitle: "Wholesale suppliers and companies platform",
+        emailPh: "Email address",
+        passPh: "Password",
+        loginBtn: "Sign In",
+        forgotBtn: "Forgot password?",
+        logoutBtn: "Sign Out",
+        offersHeading: "Live Offers",
+        loading: "Loading...",
+        emptyOffers: "No offers available right now.",
+        loadOffersErr: "Failed to load offers: ",
+        noRole: "no role",
+        roleErrPrefix: "role read error",
+        accountLabel: "Account",
+        roleLabel: "Role",
+        needEmail: "Enter your email first, then click Forgot password.",
+        resetSent: "Password reset link has been sent to your email.",
+        addOfferTitle: "Add New Offer",
+        offerTitlePh: "Offer title (e.g. Wholesale sugar)",
+        offerPricePh: "Price",
+        offerNotesPh: "Short notes",
+        addOfferBtn: "Publish Offer",
+        offerRequired: "Enter an offer title and a valid price.",
+        offerSaved: "Offer published."
       }
     };
 
+    let lang = "ar";
+    let stopOffersListener = null;
+
+    const loginBox = document.getElementById("loginBox");
+    const appBox = document.getElementById("appBox");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginMsg = document.getElementById("loginMsg");
+    const userInfo = document.getElementById("userInfo");
+    const offersOut = document.getElementById("offersOut");
+    const adminOfferBox = document.getElementById("adminOfferBox");
+    const offerMsg = document.getElementById("offerMsg");
+
+    function setMsg(el, text, type = "err") {
+      el.textContent = text;
+      el.className = `msg ${type}`;
+    }
+
+    function applyLanguage() {
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("titleTxt").textContent = t.title;
+      document.getElementById("subtitleTxt").textContent = t.subtitle;
+      document.getElementById("email").placeholder = t.emailPh;
+      document.getElementById("password").placeholder = t.passPh;
+      loginBtn.textContent = t.loginBtn;
+      document.getElementById("forgotBtn").textContent = t.forgotBtn;
+      document.getElementById("logoutBtn").textContent = t.logoutBtn;
+      document.getElementById("offersHeading").textContent = t.offersHeading;
+      document.getElementById("addOfferTitle").textContent = t.addOfferTitle;
+      document.getElementById("offerTitle").placeholder = t.offerTitlePh;
+      document.getElementById("offerPrice").placeholder = t.offerPricePh;
+      document.getElementById("offerNotes").placeholder = t.offerNotesPh;
+      document.getElementById("addOfferBtn").textContent = t.addOfferBtn;
+    }
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "ar" ? "en" : "ar";
+      applyLanguage();
+    });
+
+    document.getElementById("forgotBtn").addEventListener("click", async () => {
+      const t = i18n[lang];
+      const email = document.getElementById("email").value.trim();
+      if (!email) {
+        setMsg(loginMsg, t.needEmail, "err");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setMsg(loginMsg, t.resetSent, "ok");
+      } catch (err) {
+        setMsg(loginMsg, err.code || err.message, "err");
+      }
+    });
+
     loginBox.addEventListener("submit", async (e) => {
       e.preventDefault();
-      loginError.textContent = "";
+      setMsg(loginMsg, "");
       loginBtn.disabled = true;
       try {
         const email = document.getElementById("email").value.trim();
-        const pass = document.getElementById("password").value;
-        await signInWithEmailAndPassword(auth, email, pass);
+        const password = document.getElementById("password").value;
+        await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        loginError.textContent = `تعذر تسجيل الدخول: ${err.code || err.message}`;
+        setMsg(loginMsg, err.code || err.message, "err");
       } finally {
         loginBtn.disabled = false;
       }
     });
 
-    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (stopOffersListener) {
+        stopOffersListener();
+        stopOffersListener = null;
+      }
+      await signOut(auth);
+    });
+
+    document.getElementById("addOfferBtn").addEventListener("click", async () => {
+      const t = i18n[lang];
+      const titleEl = document.getElementById("offerTitle");
+      const priceEl = document.getElementById("offerPrice");
+      const notesEl = document.getElementById("offerNotes");
+      const title = titleEl.value.trim();
+      const price = Number(priceEl.value);
+      const notes = notesEl.value.trim();
+
+      if (!title || Number.isNaN(price) || price < 0) {
+        setMsg(offerMsg, t.offerRequired, "err");
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "offers"), {
+          title,
+          price,
+          notes,
+          createdAt: serverTimestamp()
+        });
+        titleEl.value = "";
+        priceEl.value = "";
+        notesEl.value = "";
+        setMsg(offerMsg, t.offerSaved, "ok");
+      } catch (err) {
+        setMsg(offerMsg, err.code || err.message, "err");
+      }
+    });
 
     onAuthStateChanged(auth, async (user) => {
-      clearOffersListener();
+      const t = i18n[lang];
+      if (stopOffersListener) {
+        stopOffersListener();
+        stopOffersListener = null;
+      }
+
       if (!user) {
         loginBox.style.display = "block";
         appBox.style.display = "none";
+        adminOfferBox.style.display = "none";
         offersOut.textContent = "";
         return;
       }
 
       loginBox.style.display = "none";
       appBox.style.display = "block";
-      offersOut.textContent = "جاري التحميل...";
+      offersOut.textContent = t.loading;
 
-      let role = "بدون صلاحية";
+      let role = t.noRole;
       try {
         const snap = await getDoc(doc(db, "profiles", user.uid));
         if (snap.exists() && snap.data().role) {
-          role = snap.data().role;
+          role = String(snap.data().role);
         }
       } catch (err) {
-        role = `تعذر قراءة الدور (${err.code || err.message})`;
+        role = `${t.roleErrPrefix} (${err.code || err.message})`;
       }
-      userInfo.textContent = `الحساب: ${user.email} | الدور: ${role}`;
+
+      adminOfferBox.style.display = role === "admin" ? "block" : "none";
+      userInfo.textContent = `${t.accountLabel}: ${user.email} | ${t.roleLabel}: ${role}`;
 
       const q = query(collection(db, "offers"), orderBy("createdAt", "desc"));
       stopOffersListener = onSnapshot(
         q,
-        (s) => {
+        (snap) => {
           offersOut.textContent = "";
-          if (s.empty) {
-            offersOut.textContent = "لا توجد عروض حالياً.";
+          if (snap.empty) {
+            offersOut.textContent = t.emptyOffers;
             return;
           }
-          for (const d of s.docs) {
+          snap.forEach((d) => {
+            const data = d.data();
             const card = document.createElement("div");
             card.className = "offer";
-            card.textContent = JSON.stringify({ id: d.id, ...d.data() }, null, 2);
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "offer-title";
+            titleDiv.textContent = data.title || d.id;
+
+            const metaDiv = document.createElement("div");
+            metaDiv.className = "offer-meta";
+            const parts = [];
+            if (data.price !== undefined) parts.push(`${data.price}`);
+            if (data.notes) parts.push(data.notes);
+            metaDiv.textContent = parts.join(" — ");
+
+            card.appendChild(titleDiv);
+            if (parts.length) card.appendChild(metaDiv);
             offersOut.appendChild(card);
-          }
+          });
         },
         (err) => {
-          offersOut.textContent = `تعذر تحميل العروض: ${err.message}`;
+          offersOut.textContent = `${t.loadOffersErr}${err.code || err.message}`;
         }
       );
     });
+
+    applyLanguage();
   </script>
 </body>
 </html>
